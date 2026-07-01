@@ -1,25 +1,51 @@
 function Navbar() {
   return (
-    <nav className="bg-white shadow-md border-b border-gray-200">
+    <nav className="sticky top-0 z-40 border-b border-border bg-[#0B0C10]/80 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">🚗</span>
-            <span className="text-xl font-bold text-gray-900">RentACar</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <a href="#" className="text-gray-600 hover:text-gray-900 font-medium">
+          <a href="#" className="flex items-center gap-3 group">
+            <svg
+              className="w-8 h-8 text-accent transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_8px_rgba(212,175,55,0.4)]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.5 2.8C1.4 11.3 1 12.1 1 13v3c0 .6.4 1 1 1h2" />
+              <circle cx="7" cy="17" r="2" />
+              <path d="M9 17h6" />
+              <circle cx="17" cy="17" r="2" />
+            </svg>
+            <span className="text-xl font-heading font-semibold text-primary tracking-wide">
+              RentACar
+            </span>
+          </a>
+          <div className="flex items-center gap-1">
+            <a
+              href="#"
+              className="px-3 py-2 text-sm font-medium text-primary rounded-lg hover:bg-muted transition-all duration-200"
+            >
               Home
             </a>
-            <a href="#" className="text-gray-600 hover:text-gray-900 font-medium">
+            <a
+              href="#"
+              className="px-3 py-2 text-sm font-medium text-muted-foreground rounded-lg hover:bg-muted hover:text-primary transition-all duration-200"
+            >
               Fleet
             </a>
-            <a href="#" className="text-gray-600 hover:text-gray-900 font-medium">
+            <a
+              href="#"
+              className="px-3 py-2 text-sm font-medium text-muted-foreground rounded-lg hover:bg-muted hover:text-primary transition-all duration-200"
+            >
               About
             </a>
-            <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 font-medium">
-              Sign In
-            </button>
+            <div className="ml-2 pl-2 border-l border-border">
+              <button className="px-5 py-2 text-sm font-medium text-primary-on bg-accent rounded-lg hover:bg-accent-hover transition-all duration-200 cursor-pointer shadow-lg shadow-accent/20">
+                Sign In
+              </button>
+            </div>
           </div>
         </div>
       </div>
