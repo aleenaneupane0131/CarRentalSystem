@@ -1,16 +1,42 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
+import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import Navbar from './components/Navbar'
-import FilterBar from './components/FilterBar'
-import CarGrid from './components/CarGrid'
 import BookingModal from './components/BookingModal'
-import Dashboard from './components/Dashboard'
-import initialCars from './data/cars'
+import HomePage from './pages/HomePage'
+import AdminPage from './pages/AdminPage'
+import fallbackCars from './data/cars'
+
+const API_BASE = '/api'
 
 function App() {
-  const [cars, setCars] = useState(initialCars)
+  const [cars, setCars] = useState(fallbackCars)
   const [bookings, setBookings] = useState([])
   const [selectedType, setSelectedType] = useState('All')
   const [selectedCar, setSelectedCar] = useState(null)
+  const [connected, setConnected] = useState(false)
+
+  useEffect(() => {
+    fetch(`${API_BASE}/cars`)
+      .then((res) => {
+        if (!res.ok) throw new Error('API unavailable')
+        return res.json()
+      })
+      .then((data) => {
+        setCars(data)
+        setConnected(true)
+      })
+      .catch(() => setConnected(false))
+  }, [])
+
+  useEffect(() => {
+    fetch(`${API_BASE}/bookings`)
+      .then((res) => {
+        if (!res.ok) throw new Error('API unavailable')
+        return res.json()
+      })
+      .then((data) => setBookings(data))
+      .catch(() => {})
+  }, [])
 
   const filteredCars = useMemo(
     () =>
@@ -24,90 +50,92 @@ function App() {
     setSelectedCar(car)
   }
 
-  const handleConfirmBooking = (booking) => {
-    setBookings((prev) => [...prev, { ...booking, id: Date.now() }])
-    setCars((prev) =>
-      prev.map((c) => (c.id === booking.carId ? { ...c, available: false } : c))
-    )
+  const handleConfirmBooking = async (booking) => {
+    try {
+      const res = await fetch(`${API_BASE}/bookings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          carId: booking.carId,
+          startDate: booking.startDate,
+          endDate: booking.endDate,
+          customerName: booking.customerName,
+        }),
+      })
+      if (!res.ok) throw new Error('Booking failed')
+      const created = await res.json()
+      setBookings((prev) => [...prev, created])
+      setCars((prev) =>
+        prev.map((c) => (c._id === created.carId ? { ...c, available: false } : c))
+      )
+    } catch {
+      alert('Failed to create booking. Make sure the backend is running.')
+    }
     setSelectedCar(null)
   }
 
-  const handleCancelBooking = () => {
+  const handleCancelBooking = async (bookingId) => {
+    try {
+      const res = await fetch(`${API_BASE}/bookings/${bookingId}/cancel`, { method: 'PUT' })
+      if (!res.ok) throw new Error('Cancel failed')
+      const booking = bookings.find((b) => b._id === bookingId)
+      if (booking) {
+        setCars((prev) =>
+          prev.map((c) =>
+            c._id === booking.carId ? { ...c, available: true } : c
+          )
+        )
+      }
+      setBookings((prev) => prev.filter((b) => b._id !== bookingId))
+    } catch {
+      alert('Failed to cancel booking. Make sure the backend is running.')
+    }
+  }
+
+  const handleCancelModal = () => {
     setSelectedCar(null)
   }
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: 'transparent' }}>
-      <Navbar />
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <span className="text-xs font-medium text-accent tracking-[0.2em] uppercase">
-            Premium Fleet
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-heading font-bold text-primary mt-2 leading-tight">
-            Choose Your Drive
-          </h1>
-          <p className="text-muted-foreground mt-2 text-base">
-            Handpicked vehicles for every journey
-          </p>
-        </div>
+    <BrowserRouter>
+      <div className="min-h-screen" style={{ backgroundColor: 'transparent' }}>
+        <Navbar connected={connected} />
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <HomePage
+                cars={cars}
+                bookings={bookings}
+                filteredCars={filteredCars}
+                selectedType={selectedType}
+                setSelectedType={setSelectedType}
+                onRentClick={handleRentClick}
+                onCancelBooking={handleCancelBooking}
+              />
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <AdminPage
+                cars={cars}
+                bookings={bookings}
+                onCancelBooking={handleCancelBooking}
+              />
+            }
+          />
+        </Routes>
 
-        <Dashboard cars={cars} bookings={bookings} />
-
-        <FilterBar selectedType={selectedType} onSelectType={setSelectedType} />
-
-        <CarGrid cars={filteredCars} onRentClick={handleRentClick} />
-
-        {bookings.length > 0 && (
-          <div className="mt-12">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="w-0.5 h-5 bg-accent rounded-full" />
-              <h2 className="text-xl font-heading font-semibold text-primary">
-                Booking History
-              </h2>
-            </div>
-            <div className="rounded-xl border border-border bg-card backdrop-blur-xl overflow-hidden">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left px-5 py-3.5 font-medium text-muted-foreground text-xs tracking-widest uppercase">
-                      Car
-                    </th>
-                    <th className="text-left px-5 py-3.5 font-medium text-muted-foreground text-xs tracking-widest uppercase">
-                      Start
-                    </th>
-                    <th className="text-left px-5 py-3.5 font-medium text-muted-foreground text-xs tracking-widest uppercase">
-                      Days
-                    </th>
-                    <th className="text-left px-5 py-3.5 font-medium text-muted-foreground text-xs tracking-widest uppercase">
-                      Total
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {bookings.map((b) => (
-                    <tr key={b.id} className="hover:bg-muted transition-colors duration-150">
-                      <td className="px-5 py-3.5 font-medium text-primary">{b.carName}</td>
-                      <td className="px-5 py-3.5 text-muted-foreground">{b.startDate}</td>
-                      <td className="px-5 py-3.5 text-muted-foreground">{b.days}</td>
-                      <td className="px-5 py-3.5 font-semibold text-accent">${b.totalCost}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
+        {selectedCar && (
+          <BookingModal
+            car={selectedCar}
+            onConfirm={handleConfirmBooking}
+            onCancel={handleCancelModal}
+          />
         )}
-      </main>
-
-      {selectedCar && (
-        <BookingModal
-          car={selectedCar}
-          onConfirm={handleConfirmBooking}
-          onCancel={handleCancelBooking}
-        />
-      )}
-    </div>
+      </div>
+    </BrowserRouter>
   )
 }
 

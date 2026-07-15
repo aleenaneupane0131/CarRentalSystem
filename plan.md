@@ -27,28 +27,60 @@ Interactive booking workflow.
 
 ---
 
-## Week 3: Backend REST API
-- Setup Express server
-- Configure CORS and dotenv
-- Create Cars API
-- Create Bookings API
-- Test endpoints with Postman
+## Week 3: Backend REST API ✅
+### Server Structure (`server/`)
+- Controllers + Routes + Data architecture
+- Express server with CORS + dotenv
+- Vite proxy configured (`/api` → `localhost:3000`)
+### 5 Endpoints
+- `GET /api/cars` — returns all cars
+- `POST /api/cars` — add new car (admin) with validation
+- `POST /api/bookings` — `{ carId, startDate, endDate, customerName }` with auto cost calc
+- `PUT /api/bookings/:id/cancel` — cancel booking, restore availability
+- `GET /api/bookings` — returns all bookings
+### Frontend Integration
+- BookingModal: `customerName` + `startDate` + `endDate` inputs
+- App.jsx: POST sends new payload, cancel uses PUT /:id/cancel
+- Booking history tables show Customer, Start, End, Days, Total columns
+- Postman collection (`postman/Week3_API_Tests.json`) with 8 test requests
 
 ### Deliverable
-Working REST API.
+5-endpoint REST API with frontend–backend integration, tested via Postman.
 
 ---
 
-## Week 4: MongoDB Integration
-- Setup MongoDB Atlas
-- Create Car and Booking schemas
-- Connect APIs to database
-- Replace mock data with Axios
-- Date-based availability endpoint
-- Dashboard analytics
+## Week 4: MongoDB Integration ✅
+### Mongoose Models
+- `models/Car.js` — name, type (Sedan/SUV/Coupe), price, image, available, status
+- `models/Booking.js` — carId (ObjectId ref), carName, customerName, startDate, endDate, days, totalCost
+### Database Connection
+- `config/db.js` — connectDB() with Mongoose 9, called in server/index.js before listen
+- `.env` — MONGODB_URI with Atlas connection string
+### 7 API Endpoints
+- `GET /api/cars` — returns all cars (sorted by createdAt)
+- `GET /api/cars/:id` — returns single car by ObjectId
+- `POST /api/cars` — add new car with express-validator middleware
+- `PUT /api/cars/:id` — update car with partial updates + validation
+- `DELETE /api/cars/:id` — delete car by ObjectId
+- `POST /api/bookings` — create booking with auto cost calc, updates car availability
+- `PUT /api/bookings/:id/cancel` — cancel booking, restore car availability
+- `GET /api/bookings` — returns all bookings (sorted by newest)
+- `GET /api/health` — health check endpoint
+### Frontend Integration
+- Updated all components to use `_id` (MongoDB ObjectId) instead of numeric `id`
+- Updated fallback data to use ObjectId format
+- AdminPage shows truncated ObjectId in `#` column
+### Polish
+- Express-validator middleware wired into car routes (add/update/delete)
+- Global error-handling middleware in app.js
+- Configurable CORS via CORS_ORIGIN env var
+- Request body size limit via express.json()
+- Removed legacy backend files (root-level app.js, data/, routes/)
+- Removed redundant `mongodb` npm package (Mongoose bundles its own driver)
+- Added `start` script to package.json
 
 ### Deliverable
-Persistent MongoDB application.
+Persistent MongoDB application with 7 endpoints, validation, and error handling.
 
 ---
 

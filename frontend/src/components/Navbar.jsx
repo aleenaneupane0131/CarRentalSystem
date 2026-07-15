@@ -1,9 +1,18 @@
-function Navbar() {
+import { Link, useLocation } from 'react-router-dom'
+
+function Navbar({ connected }) {
+  const location = useLocation()
+  const isAdmin = location.pathname === '/admin'
+
   return (
     <nav className="sticky top-0 z-40 border-b border-border bg-[#0B0C10]/80 backdrop-blur-xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <a href="#" className="flex items-center gap-3 group">
+          <Link to="/" className="flex items-center gap-3 group">
+            <span className="relative flex items-center gap-2">
+              <span className={`w-2 h-2 rounded-full ${connected ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.6)]' : 'bg-rose-400'}`} title={connected ? 'API Connected' : 'Offline Mode'} />
+              <span className="text-[10px] font-mono text-muted-foreground">{connected ? 'LIVE' : 'OFFLINE'}</span>
+            </span>
             <svg
               className="w-8 h-8 text-accent transition-all duration-300 group-hover:scale-105 group-hover:drop-shadow-[0_0_8px_rgba(212,175,55,0.4)]"
               viewBox="0 0 24 24"
@@ -21,26 +30,28 @@ function Navbar() {
             <span className="text-xl font-heading font-semibold text-primary tracking-wide">
               RentACar
             </span>
-          </a>
+          </Link>
           <div className="flex items-center gap-1">
-            <a
-              href="#"
-              className="px-3 py-2 text-sm font-medium text-primary rounded-lg hover:bg-muted transition-all duration-200"
+            <Link
+              to="/"
+              className={`px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
+                !isAdmin
+                  ? 'text-primary bg-muted'
+                  : 'text-muted-foreground hover:bg-muted hover:text-primary'
+              }`}
             >
               Home
-            </a>
-            <a
-              href="#"
-              className="px-3 py-2 text-sm font-medium text-muted-foreground rounded-lg hover:bg-muted hover:text-primary transition-all duration-200"
+            </Link>
+            <Link
+              to="/admin"
+              className={`px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
+                isAdmin
+                  ? 'text-primary bg-muted'
+                  : 'text-muted-foreground hover:bg-muted hover:text-primary'
+              }`}
             >
-              Fleet
-            </a>
-            <a
-              href="#"
-              className="px-3 py-2 text-sm font-medium text-muted-foreground rounded-lg hover:bg-muted hover:text-primary transition-all duration-200"
-            >
-              About
-            </a>
+              Admin
+            </Link>
             <div className="ml-2 pl-2 border-l border-border">
               <button className="px-5 py-2 text-sm font-medium text-primary-on bg-accent rounded-lg hover:bg-accent-hover transition-all duration-200 cursor-pointer shadow-lg shadow-accent/20">
                 Sign In

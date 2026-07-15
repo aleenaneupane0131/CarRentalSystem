@@ -1,21 +1,37 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 
 function BookingModal({ car, onConfirm, onCancel }) {
+  const [customerName, setCustomerName] = useState('')
   const [startDate, setStartDate] = useState('')
-  const [days, setDays] = useState(1)
+  const [endDate, setEndDate] = useState('')
   const [touched, setTouched] = useState({})
 
   const today = new Date().toISOString().split('T')[0]
+
+  const minEndDate = useMemo(() => {
+    if (!startDate) return today
+    const next = new Date(startDate)
+    next.setDate(next.getDate() + 1)
+    return next.toISOString().split('T')[0]
+  }, [startDate, today])
+
+  const days = useMemo(() => {
+    if (!startDate || !endDate) return 0
+    const sd = new Date(startDate)
+    const ed = new Date(endDate)
+    const diff = Math.round((ed - sd) / (1000 * 60 * 60 * 24))
+    return diff > 0 ? diff : 0
+  }, [startDate, endDate])
+
   const totalCost = car.price * days
 
   const handleConfirm = () => {
-    if (!startDate || days < 1) return
+    if (!customerName || !startDate || !endDate || days < 1) return
     onConfirm({
-      carId: car.id,
-      carName: car.name,
+      carId: car._id,
       startDate,
-      days,
-      totalCost,
+      endDate,
+      customerName,
     })
   }
 
@@ -23,8 +39,10 @@ function BookingModal({ car, onConfirm, onCancel }) {
     setTouched((prev) => ({ ...prev, [field]: true }))
   }
 
+  const nameError = touched.customerName && !customerName.trim()
   const dateError = touched.startDate && !startDate
-  const daysError = touched.days && days < 1
+  const endDateError = touched.endDate && !endDate
+  const endBeforeStart = touched.endDate && startDate && endDate && new Date(endDate) <= new Date(startDate)
 
   return (
     <div
@@ -71,13 +89,39 @@ function BookingModal({ car, onConfirm, onCancel }) {
         <div className="p-5 space-y-4">
           <div>
             <label className="block text-sm font-medium text-primary/80 mb-1.5">
+              Customer Name
+            </label>
+            <input
+              type="text"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              onBlur={() => handleBlur('customerName')}
+              placeholder="Enter your name"
+              className={`w-full bg-muted border rounded-lg px-3 py-2.5 text-sm text-primary outline-none transition-all duration-200 ${
+                nameError
+                  ? 'border-destructive ring-1 ring-destructive/50'
+                  : 'border-border focus:border-accent/50 focus:ring-1 focus:ring-accent/20'
+              }`}
+            />
+            {nameError && (
+              <p className="text-xs text-rose-400 mt-1">Please enter your name</p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-primary/80 mb-1.5">
               Start Date
             </label>
             <input
               type="date"
               value={startDate}
               min={today}
-              onChange={(e) => setStartDate(e.target.value)}
+              onChange={(e) => {
+                setStartDate(e.target.value)
+                if (endDate && new Date(e.target.value) >= new Date(endDate)) {
+                  setEndDate('')
+                }
+              }}
               onBlur={() => handleBlur('startDate')}
               className={`w-full bg-muted border rounded-lg px-3 py-2.5 text-sm text-primary outline-none transition-all duration-200 ${
                 dateError
@@ -92,30 +136,37 @@ function BookingModal({ car, onConfirm, onCancel }) {
 
           <div>
             <label className="block text-sm font-medium text-primary/80 mb-1.5">
-              Number of Days
+              End Date
             </label>
             <input
-              type="number"
-              min="1"
-              value={days}
-              onChange={(e) => setDays(Math.max(1, parseInt(e.target.value) || 1))}
-              onBlur={() => handleBlur('days')}
+              type="date"
+              value={endDate}
+              min={minEndDate}
+              onChange={(e) => setEndDate(e.target.value)}
+              onBlur={() => handleBlur('endDate')}
               className={`w-full bg-muted border rounded-lg px-3 py-2.5 text-sm text-primary outline-none transition-all duration-200 ${
-                daysError
+                endDateError || endBeforeStart
                   ? 'border-destructive ring-1 ring-destructive/50'
                   : 'border-border focus:border-accent/50 focus:ring-1 focus:ring-accent/20'
               }`}
             />
-            {daysError && (
-              <p className="text-xs text-rose-400 mt-1">Minimum 1 day required</p>
+            {endDateError && (
+              <p className="text-xs text-rose-400 mt-1">Please select an end date</p>
+            )}
+            {endBeforeStart && (
+              <p className="text-xs text-rose-400 mt-1">End date must be after start date</p>
             )}
           </div>
 
           <div className="pt-4 border-t border-border">
             <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">${car.price} × {days} day{days > 1 ? 's' : ''}</span>
+              <span className="text-muted-foreground">
+                {days > 0
+                  ? `$${car.price} × ${days} day${days > 1 ? 's' : ''}`
+                  : 'Select dates to see cost'}
+              </span>
               <span className="text-xl font-bold text-accent font-heading">
-                ${totalCost}
+                {days > 0 ? `$${totalCost}` : '—'}
               </span>
             </div>
           </div>
@@ -129,7 +180,7 @@ function BookingModal({ car, onConfirm, onCancel }) {
             </button>
             <button
               onClick={handleConfirm}
-              disabled={!startDate || days < 1}
+              disabled={!customerName.trim() || !startDate || !endDate || days < 1}
               className="flex-1 px-4 py-2.5 bg-accent text-primary-on rounded-lg text-sm font-medium hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 shadow-lg shadow-accent/15 active:scale-[0.97] cursor-pointer"
             >
               Confirm Booking
