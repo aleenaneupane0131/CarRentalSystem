@@ -2,7 +2,16 @@ import Booking from '../../models/Booking.js'
 import Car from '../../models/Car.js'
 
 export async function getAllBookings(req, res) {
-  const bookings = await Booking.find().sort({ createdAt: -1 })
+  const bookings = await Booking.find()
+    .select('-userId')
+    .sort({ createdAt: -1 })
+  res.json(bookings)
+}
+
+export async function getMyBookings(req, res) {
+  const bookings = await Booking.find({ userId: req.user._id })
+    .select('-userId')
+    .sort({ createdAt: -1 })
   res.json(bookings)
 }
 
@@ -17,7 +26,9 @@ export async function createBooking(req, res) {
     return res.status(400).json({ error: 'startDate and endDate are required' })
   }
 
-  if (!customerName || typeof customerName !== 'string' || customerName.trim().length === 0) {
+  const name = customerName || req.user.name
+
+  if (!name || typeof name !== 'string' || name.trim().length === 0) {
     return res.status(400).json({ error: 'customerName is required and must be a non-empty string' })
   }
 
@@ -50,13 +61,15 @@ export async function createBooking(req, res) {
   }
 
   const booking = await Booking.create({
+    userId: req.user._id,
     carId: car._id,
     carName: car.name,
-    customerName: customerName.trim(),
+    customerName: name.trim(),
     startDate,
     endDate,
     days,
     totalCost: car.price * days,
+    status: 'active',
   })
 
   await Car.findByIdAndUpdate(car._id, { available: false })
@@ -70,12 +83,25 @@ export async function cancelBooking(req, res) {
     return res.status(404).json({ error: 'Booking not found' })
   }
 
+  if (!booking.userId.equals(req.user._id) && req.user.role !== 'admin') {
+    return res.status(403).json({ error: 'Not authorized to cancel this booking' })
+  }
+
+  if (booking.status === 'cancelled') {
+    return res.status(400).json({ error: 'Booking is already cancelled' })
+  }
+
+  if (booking.status === 'completed') {
+    return res.status(400).json({ error: 'Cannot cancel a completed booking' })
+  }
+
   const car = await Car.findById(booking.carId)
   if (car && car.status !== 'maintenance') {
     await Car.findByIdAndUpdate(car._id, { available: true })
   }
 
-  await Booking.findByIdAndDelete(req.params.id)
+  booking.status = 'cancelled'
+  await booking.save()
 
-  res.json({ message: 'Booking cancelled successfully' })
+  res.json({ message: 'Booking cancelled successfully', booking })
 }

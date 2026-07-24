@@ -2,6 +2,10 @@ import mongoose from 'mongoose'
 
 const bookingSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
     carId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Car',
@@ -33,6 +37,11 @@ const bookingSchema = new mongoose.Schema(
       type: Number,
       required: [true, 'Total cost is required'],
       min: [0, 'Total cost cannot be negative'],
+    },
+    status: {
+      type: String,
+      enum: ['active', 'completed', 'cancelled'],
+      default: 'active',
     },
   },
   { timestamps: true }

@@ -84,16 +84,47 @@ Persistent MongoDB application with 7 endpoints, validation, and error handling.
 
 ---
 
-## Week 5: Authentication + RBAC
-- User registration and login
-- JWT authentication
-- Role-based access control
-- Customer, Staff, Admin permissions
-- Protected routes
-- Login/Register pages
+## Week 5: Authentication + RBAC ✅
+### Backend
+- User model with bcrypt password hashing and role enum (customer/staff/admin)
+- Auth controller: register, login, getMe, updateProfile, changePassword
+- JWT authentication with 30-day expiry
+- Role-based access control middleware (protect + authorize)
+- Protected routes: car CRUD (admin-only), bookings (authenticated)
+- express-validator on all auth endpoints
+- Rate limiting on login (10/15min) and registration (5/hr)
+- Booking ownership checks and status tracking
+- User-specific bookings endpoint (GET /my)
+- Global error handler with MongoDB duplicate key handling
+
+### Frontend
+- AuthContext with login, register, logout, token persistence
+- LoginPage with email/password validation and loading spinner
+- RegisterPage with password strength indicator and confirm password
+- ProtectedRoute component with role-based redirect
+- ProfilePage: edit name/email, change password
+- MyBookingsPage: view personal bookings with cancel
+- Navbar: mobile hamburger menu, logout confirmation, My Bookings link
+- AdminPage: Add/Edit/Delete car modals with RBAC
+- ConfirmModal: reusable confirmation dialog
+- LoadingSpinner: reusable loading component
+- Booking status badges (active/completed/cancelled)
+
+### Security Fixes
+- Fixed .gitignore to properly ignore .env files
+- Removed role from public registration (hardcoded to customer)
+- Protected GET /api/bookings (admin/staff only)
+- Added ownership check to cancelBooking
+- Removed userId from booking responses
+- Stronger JWT secret generated
+- Password minimum increased to 8 characters
+
+### Testing
+- Postman collection: Week5_Auth_Tests.json (20+ requests)
+- Auth, RBAC, and booking flow test coverage
 
 ### Deliverable
-Secure authenticated system.
+Secure authenticated system with full RBAC, profile management, and admin CRUD.
 
 ---
 

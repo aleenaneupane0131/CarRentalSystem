@@ -1,7 +1,9 @@
 import { useState, useMemo } from 'react'
+import { useAuth } from '../context/AuthContext'
 
 function BookingModal({ car, onConfirm, onCancel }) {
-  const [customerName, setCustomerName] = useState('')
+  const { user } = useAuth()
+  const [customerName, setCustomerName] = useState(user?.name || '')
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [touched, setTouched] = useState({})
@@ -97,11 +99,12 @@ function BookingModal({ car, onConfirm, onCancel }) {
               onChange={(e) => setCustomerName(e.target.value)}
               onBlur={() => handleBlur('customerName')}
               placeholder="Enter your name"
+              readOnly={!!user}
               className={`w-full bg-muted border rounded-lg px-3 py-2.5 text-sm text-primary outline-none transition-all duration-200 ${
                 nameError
                   ? 'border-destructive ring-1 ring-destructive/50'
                   : 'border-border focus:border-accent/50 focus:ring-1 focus:ring-accent/20'
-              }`}
+              } ${user ? 'opacity-70 cursor-not-allowed' : ''}`}
             />
             {nameError && (
               <p className="text-xs text-rose-400 mt-1">Please enter your name</p>
