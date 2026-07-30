@@ -59,6 +59,16 @@ function Navbar({ connected }) {
               >
                 Home
               </Link>
+              <Link
+                to="/find-my-car"
+                className={`px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
+                  isActive('/find-my-car')
+                    ? 'text-primary bg-muted'
+                    : 'text-muted-foreground hover:bg-muted hover:text-primary'
+                }`}
+              >
+                Find My Car
+              </Link>
               {user && (
                 <Link
                   to="/my-bookings"
@@ -149,6 +159,15 @@ function Navbar({ connected }) {
                 }`}
               >
                 Home
+              </Link>
+              <Link
+                to="/find-my-car"
+                onClick={() => setMobileOpen(false)}
+                className={`block px-3 py-2.5 text-sm font-medium rounded-lg transition-all duration-200 ${
+                  isActive('/find-my-car') ? 'text-primary bg-muted' : 'text-muted-foreground hover:bg-muted hover:text-primary'
+                }`}
+              >
+                Find My Car
               </Link>
               {user && (
                 <Link
