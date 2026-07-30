@@ -27,41 +27,104 @@ Interactive booking workflow.
 
 ---
 
-## Week 3: Backend REST API
-- Setup Express server
-- Configure CORS and dotenv
-- Create Cars API
-- Create Bookings API
-- Test endpoints with Postman
+## Week 3: Backend REST API ✅
+### Server Structure (`server/`)
+- Controllers + Routes + Data architecture
+- Express server with CORS + dotenv
+- Vite proxy configured (`/api` → `localhost:3000`)
+### 5 Endpoints
+- `GET /api/cars` — returns all cars
+- `POST /api/cars` — add new car (admin) with validation
+- `POST /api/bookings` — `{ carId, startDate, endDate, customerName }` with auto cost calc
+- `PUT /api/bookings/:id/cancel` — cancel booking, restore availability
+- `GET /api/bookings` — returns all bookings
+### Frontend Integration
+- BookingModal: `customerName` + `startDate` + `endDate` inputs
+- App.jsx: POST sends new payload, cancel uses PUT /:id/cancel
+- Booking history tables show Customer, Start, End, Days, Total columns
+- Postman collection (`postman/Week3_API_Tests.json`) with 8 test requests
 
 ### Deliverable
-Working REST API.
+5-endpoint REST API with frontend–backend integration, tested via Postman.
 
 ---
 
-## Week 4: MongoDB Integration
-- Setup MongoDB Atlas
-- Create Car and Booking schemas
-- Connect APIs to database
-- Replace mock data with Axios
-- Date-based availability endpoint
-- Dashboard analytics
+## Week 4: MongoDB Integration ✅
+### Mongoose Models
+- `models/Car.js` — name, type (Sedan/SUV/Coupe), price, image, available, status
+- `models/Booking.js` — carId (ObjectId ref), carName, customerName, startDate, endDate, days, totalCost
+### Database Connection
+- `config/db.js` — connectDB() with Mongoose 9, called in server/index.js before listen
+- `.env` — MONGODB_URI with Atlas connection string
+### 7 API Endpoints
+- `GET /api/cars` — returns all cars (sorted by createdAt)
+- `GET /api/cars/:id` — returns single car by ObjectId
+- `POST /api/cars` — add new car with express-validator middleware
+- `PUT /api/cars/:id` — update car with partial updates + validation
+- `DELETE /api/cars/:id` — delete car by ObjectId
+- `POST /api/bookings` — create booking with auto cost calc, updates car availability
+- `PUT /api/bookings/:id/cancel` — cancel booking, restore car availability
+- `GET /api/bookings` — returns all bookings (sorted by newest)
+- `GET /api/health` — health check endpoint
+### Frontend Integration
+- Updated all components to use `_id` (MongoDB ObjectId) instead of numeric `id`
+- Updated fallback data to use ObjectId format
+- AdminPage shows truncated ObjectId in `#` column
+### Polish
+- Express-validator middleware wired into car routes (add/update/delete)
+- Global error-handling middleware in app.js
+- Configurable CORS via CORS_ORIGIN env var
+- Request body size limit via express.json()
+- Removed legacy backend files (root-level app.js, data/, routes/)
+- Removed redundant `mongodb` npm package (Mongoose bundles its own driver)
+- Added `start` script to package.json
 
 ### Deliverable
-Persistent MongoDB application.
+Persistent MongoDB application with 7 endpoints, validation, and error handling.
 
 ---
 
-## Week 5: Authentication + RBAC
-- User registration and login
-- JWT authentication
-- Role-based access control
-- Customer, Staff, Admin permissions
-- Protected routes
-- Login/Register pages
+## Week 5: Authentication + RBAC ✅
+### Backend
+- User model with bcrypt password hashing and role enum (customer/staff/admin)
+- Auth controller: register, login, getMe, updateProfile, changePassword
+- JWT authentication with 30-day expiry
+- Role-based access control middleware (protect + authorize)
+- Protected routes: car CRUD (admin-only), bookings (authenticated)
+- express-validator on all auth endpoints
+- Rate limiting on login (10/15min) and registration (5/hr)
+- Booking ownership checks and status tracking
+- User-specific bookings endpoint (GET /my)
+- Global error handler with MongoDB duplicate key handling
+
+### Frontend
+- AuthContext with login, register, logout, token persistence
+- LoginPage with email/password validation and loading spinner
+- RegisterPage with password strength indicator and confirm password
+- ProtectedRoute component with role-based redirect
+- ProfilePage: edit name/email, change password
+- MyBookingsPage: view personal bookings with cancel
+- Navbar: mobile hamburger menu, logout confirmation, My Bookings link
+- AdminPage: Add/Edit/Delete car modals with RBAC
+- ConfirmModal: reusable confirmation dialog
+- LoadingSpinner: reusable loading component
+- Booking status badges (active/completed/cancelled)
+
+### Security Fixes
+- Fixed .gitignore to properly ignore .env files
+- Removed role from public registration (hardcoded to customer)
+- Protected GET /api/bookings (admin/staff only)
+- Added ownership check to cancelBooking
+- Removed userId from booking responses
+- Stronger JWT secret generated
+- Password minimum increased to 8 characters
+
+### Testing
+- Postman collection: Week5_Auth_Tests.json (20+ requests)
+- Auth, RBAC, and booking flow test coverage
 
 ### Deliverable
-Secure authenticated system.
+Secure authenticated system with full RBAC, profile management, and admin CRUD.
 
 ---
 

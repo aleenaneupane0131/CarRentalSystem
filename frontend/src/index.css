@@ -1,1 +1,49 @@
 @import "tailwindcss";
+
+@theme {
+  --font-heading: 'Bodoni Moda', serif;
+  --font-body: 'Jost', sans-serif;
+
+  --color-primary: #F5F0EB;
+  --color-primary-on: #0B0C10;
+  --color-secondary: #C4956A;
+  --color-accent: #D4AF37;
+  --color-accent-hover: #C49A2E;
+  --color-background: #0B0C10;
+  --color-foreground: #F5F0EB;
+  --color-muted: rgba(255, 255, 255, 0.06);
+  --color-muted-foreground: #A0988A;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-card: rgba(255, 255, 255, 0.04);
+  --color-destructive: #DC2626;
+  --color-ring: #D4AF37;
+}
+
+body {
+  font-family: var(--font-body);
+  background: linear-gradient(135deg, #0B0C10 0%, #1A1B2E 50%, #0B0C10 100%);
+  color: var(--color-foreground);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+::selection {
+  background: rgba(212, 175, 55, 0.3);
+  color: #F5F0EB;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+}
