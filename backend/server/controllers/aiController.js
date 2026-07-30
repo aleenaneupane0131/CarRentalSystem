@@ -1,7 +1,7 @@
 import OpenAI from 'openai'
 import Car from '../../models/Car.js'
 
-const MODEL = process.env.AI_MODEL || 'google/gemma-4-31b-it'
+const MODEL = process.env.AI_MODEL || 'openrouter/free'
 
 function getClient() {
   return new OpenAI({
