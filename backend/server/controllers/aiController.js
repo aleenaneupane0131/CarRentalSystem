@@ -1,16 +1,18 @@
 import OpenAI from 'openai'
 import Car from '../../models/Car.js'
 
-const openai = new OpenAI({
-  baseURL: 'https://openrouter.ai/api/v1',
-  apiKey: process.env.OPENROUTER_API_KEY,
-  defaultHeaders: {
-    'HTTP-Referer': process.env.CORS_ORIGIN || 'http://localhost:5173',
-    'X-Title': 'RentACar',
-  },
-})
-
 const MODEL = 'google/gemma-2-27b-it'
+
+function getClient() {
+  return new OpenAI({
+    baseURL: 'https://openrouter.ai/api/v1',
+    apiKey: process.env.OPENROUTER_API_KEY,
+    defaultHeaders: {
+      'HTTP-Referer': process.env.CORS_ORIGIN || 'http://localhost:5173',
+      'X-Title': 'RentACar',
+    },
+  })
+}
 
 export async function recommendCars(req, res, next) {
   try {
@@ -42,7 +44,7 @@ Return ONLY the JSON array, no other text. If no cars match well, return an empt
       purpose ? `- Purpose: ${purpose}` : '- Purpose: not specified',
     ].join('\n')
 
-    const completion = await openai.chat.completions.create({
+    const completion = await getClient().chat.completions.create({
       model: MODEL,
       messages: [
         { role: 'system', content: systemPrompt },
@@ -72,9 +74,13 @@ Return ONLY the JSON array, no other text. If no cars match well, return an empt
 
     res.json({ recommendations: enriched })
   } catch (err) {
-    if (err.message?.includes('401') || err.message?.includes('API_KEY')) {
+    const status = err.status || 500
+    if (status === 401 || status === 403) {
+      return res.status(503).json({ error: 'AI recommendation temporarily unavailable. Please try again later.' })
+    }
+    if (err.message?.includes('API_KEY')) {
       return res.status(500).json({ error: 'AI service not configured. Set OPENROUTER_API_KEY in .env' })
     }
-    next(err)
+    res.status(status).json({ error: 'Failed to get AI recommendations' })
   }
 }
