@@ -1,7 +1,7 @@
 import OpenAI from 'openai'
 import Car from '../../models/Car.js'
 
-const MODEL = 'google/gemma-2-27b-it'
+const MODEL = process.env.AI_MODEL || 'google/gemma-4-31b-it'
 
 function getClient() {
   return new OpenAI({
@@ -75,8 +75,14 @@ Return ONLY the JSON array, no other text. If no cars match well, return an empt
     res.json({ recommendations: enriched })
   } catch (err) {
     const status = err.status || 500
-    if (status === 401 || status === 403) {
-      return res.status(503).json({ error: 'AI recommendation temporarily unavailable. Please try again later.' })
+    if (status === 403) {
+      return res.status(503).json({ error: 'AI rate limit reached. Generate a new API key at https://openrouter.ai/keys or try again later.' })
+    }
+    if (status === 401) {
+      return res.status(500).json({ error: 'AI service not configured. Set OPENROUTER_API_KEY in .env' })
+    }
+    if (err.status === 404 || err.message?.includes('model')) {
+      return res.status(500).json({ error: `AI model "${MODEL}" not found. Check the model name at https://openrouter.ai/models` })
     }
     if (err.message?.includes('API_KEY')) {
       return res.status(500).json({ error: 'AI service not configured. Set OPENROUTER_API_KEY in .env' })
