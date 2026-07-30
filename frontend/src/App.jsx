@@ -10,10 +10,11 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import ProfilePage from './pages/ProfilePage'
 import MyBookingsPage from './pages/MyBookingsPage'
+import FindMyCar from './pages/FindMyCar'
 import LoadingSpinner from './components/LoadingSpinner'
 import fallbackCars from './data/cars'
 
-const API_BASE = '/api'
+const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
 async function safeJson(res) {
   const text = await res.text()
@@ -197,6 +198,7 @@ function AppContent() {
             <ProfilePage />
           </ProtectedRoute>
         } />
+        <Route path="/find-my-car" element={<FindMyCar />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
       </Routes>

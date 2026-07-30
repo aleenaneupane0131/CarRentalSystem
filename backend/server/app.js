@@ -3,6 +3,7 @@ import cors from 'cors'
 import carRoutes from './routes/carRoutes.js'
 import bookingRoutes from './routes/bookingRoutes.js'
 import authRoutes from './routes/authRoutes.js'
+import aiRoutes from './routes/aiRoutes.js'
 import { generalLimiter } from '../middleware/rateLimiter.js'
 
 const app = express()
@@ -15,9 +16,11 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })
 })
 
+app.get('/health', (req, res) => res.status(200).json({ok:true}))
 app.use('/api/auth', authRoutes)
 app.use('/api/cars', carRoutes)
 app.use('/api/bookings', bookingRoutes)
+app.use('/api/ai', aiRoutes)
 
 app.use((err, req, res, next) => {
   console.error(err.stack)
