@@ -64,13 +64,29 @@ Return ONLY the JSON array, no other text. If no cars match well, return an empt
       recommendations = []
     }
 
-    const enriched = recommendations
+    let enriched = recommendations
       .filter(r => cars.some(c => c.name === r.name))
       .map(r => ({
         ...r,
         car: cars.find(c => c.name === r.name),
       }))
       .sort((a, b) => b.matchScore - a.matchScore)
+
+    if (enriched.length === 0) {
+      let sorted = [...cars]
+      if (budget) sorted = sorted.filter(c => c.price <= budget)
+      enriched = sorted
+        .filter(c => c.available)
+        .slice(0, 3)
+        .map(c => ({
+          name: c.name,
+          reason: budget && c.price <= budget
+            ? `$${c.price}/day — within your budget`
+            : `$${c.price}/day — available now`,
+          matchScore: budget ? Math.round((1 - c.price / budget) * 50 + 50) : 80,
+          car: c,
+        }))
+    }
 
     res.json({ recommendations: enriched })
   } catch (err) {
